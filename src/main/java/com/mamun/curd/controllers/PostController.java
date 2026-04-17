@@ -67,6 +67,7 @@ public class PostController {
         }
         existing.setTitle(post.getTitle());
         existing.setContent(post.getContent());
+        existing.setUser(post.getUser());
         postRepository.save(existing);
         return "redirect:/view-post/" + id;
     }
