@@ -12,6 +12,7 @@
                 <tr>
                     <th class="px-6 py-3">#</th>
                     <th class="px-6 py-3">Title</th>
+                    <th class="px-6 py-3">User</th>
                     <th class="px-6 py-3">Content</th>
                     <th class="px-6 py-3 text-center">Actions</th>
                 </tr>
@@ -20,6 +21,7 @@
                 <tr th:each="post, iter : ${posts}" class="border-b border-gray-200 hover:bg-gray-50">
                     <td class="px-6 py-4" th:text="${iter.index + 1}">1</td>
                     <td class="px-6 py-4 font-medium" th:text="${post.title}">Title</td>
+                    <td class="px-6 py-4" th:text="${post.user}">User</td>
                     <td class="px-6 py-4">
                         <span th:text="${#strings.abbreviate(post.content, 80)}">Content preview...</span>
                     </td>
