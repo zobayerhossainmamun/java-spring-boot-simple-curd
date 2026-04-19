@@ -38,10 +38,11 @@ public class UserController {
     public String register(@RequestParam String username,
                           @RequestParam String password,
                           @RequestParam(required = false) String email,
+                          @RequestParam(required = false) String[] preferenceTags,
                           Model model,
                           HttpSession session) {
         try {
-            User user = userService.register(username, password, email);
+            User user = userService.register(username, password, email, preferenceTags);
             session.setAttribute("user", user);
             return "redirect:/";
         } catch (RuntimeException e) {

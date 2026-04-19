@@ -5,7 +5,10 @@ import com.mamun.curd.repositories.UserRepository;
 import org.springframework.stereotype.Service;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class UserService {
@@ -41,6 +44,24 @@ public class UserService {
         }
         String hashedPassword = hashPassword(password);
         User user = new User(username, hashedPassword, email);
+        return userRepository.save(user);
+    }
+
+    public User register(String username, String password, String email, String[] preferenceTags) {
+        if (userRepository.existsByUsername(username)) {
+            throw new RuntimeException("Username already exists");
+        }
+        if (email != null && !email.isEmpty() && userRepository.existsByEmail(email)) {
+            throw new RuntimeException("Email already exists");
+        }
+        String hashedPassword = hashPassword(password);
+        
+        Set<String> tags = new HashSet<>();
+        if (preferenceTags != null && preferenceTags.length > 0) {
+            tags.addAll(Arrays.asList(preferenceTags));
+        }
+        
+        User user = new User(username, hashedPassword, email, tags);
         return userRepository.save(user);
     }
 

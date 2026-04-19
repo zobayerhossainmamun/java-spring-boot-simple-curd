@@ -35,6 +35,7 @@
                     <th class="px-6 py-3">#</th>
                     <th class="px-6 py-3">Title</th>
                     <th class="px-6 py-3">User</th>
+                    <th class="px-6 py-3">Tags</th>
                     <th class="px-6 py-3">Content</th>
                     <th class="px-6 py-3 text-center">Actions</th>
                 </tr>
@@ -47,6 +48,14 @@
                         <a th:href="@{'/user/' + ${post.user}}" 
                            class="text-blue-600 hover:text-blue-800 hover:underline"
                            th:text="${post.user}">User</a>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-wrap gap-1" th:if="${post.tags != null and !post.tags.isEmpty()}">
+                            <span th:each="tag : ${post.tags}" 
+                                  class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
+                                  th:text="${tag}">Tag</span>
+                        </div>
+                        <span class="text-slate-400 text-xs" th:if="${post.tags == null or post.tags.isEmpty()}">无标签</span>
                     </td>
                     <td class="px-6 py-4">
                         <span th:text="${#strings.abbreviate(post.content, 80)}">Content preview...</span>

@@ -34,6 +34,61 @@
                                 class="w-full bg-transparent placeholder:text-slate-400 text-slate-700 text-sm border border-slate-200 rounded-md px-3 py-2 transition duration-300 ease focus:outline-none focus:border-slate-400 hover:border-slate-300 shadow-sm focus:shadow"
                                 placeholder="Post Content" rows="4" th:text="${post.content}"></textarea>
                         </div>
+                        <div class="w-full max-w-sm min-w-[200px]">
+                            <label class="block mb-2 text-sm text-slate-600">
+                                博客标签 (可多选)
+                            </label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="tags" value="科技" 
+                                        th:checked="${post.tags != null && post.tags.contains('科技')}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                                    <span class="text-sm text-slate-700">科技</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="tags" value="音乐" 
+                                        th:checked="${post.tags != null && post.tags.contains('音乐')}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                                    <span class="text-sm text-slate-700">音乐</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="tags" value="体育" 
+                                        th:checked="${post.tags != null && post.tags.contains('体育')}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                                    <span class="text-sm text-slate-700">体育</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="tags" value="美食" 
+                                        th:checked="${post.tags != null && post.tags.contains('美食')}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                                    <span class="text-sm text-slate-700">美食</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="tags" value="旅游" 
+                                        th:checked="${post.tags != null && post.tags.contains('旅游')}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                                    <span class="text-sm text-slate-700">旅游</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="tags" value="教育" 
+                                        th:checked="${post.tags != null && post.tags.contains('教育')}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                                    <span class="text-sm text-slate-700">教育</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="tags" value="娱乐" 
+                                        th:checked="${post.tags != null && post.tags.contains('娱乐')}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                                    <span class="text-sm text-slate-700">娱乐</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="tags" value="健康" 
+                                        th:checked="${post.tags != null && post.tags.contains('健康')}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                                    <span class="text-sm text-slate-700">健康</span>
+                                </label>
+                            </div>
+                        </div>
                     </div>
                     <div class="flex gap-3 mt-4">
                         <button

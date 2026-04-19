@@ -11,7 +11,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Controller
 public class PostController {
@@ -25,7 +28,9 @@ public class PostController {
     }
 
     @GetMapping("/")
-    public String home(Model model, @RequestParam(required = false) String user) {
+    public String home(Model model, 
+                      @RequestParam(required = false) String user,
+                      HttpSession session) {
         model.addAttribute("page", "home");
         model.addAttribute("selectedUser", user);
         
@@ -38,12 +43,43 @@ public class PostController {
                 .toList();
         model.addAttribute("postUsers", postUsers);
         
+        List<Post> postsToDisplay;
         if (user != null && !user.isEmpty()) {
-            model.addAttribute("posts", postRepository.findByUser(user));
+            postsToDisplay = postRepository.findByUser(user);
         } else {
-            model.addAttribute("posts", allPosts);
+            postsToDisplay = allPosts;
         }
+        
+        User loggedInUser = (User) session.getAttribute("user");
+        if (loggedInUser != null && loggedInUser.getPreferenceTags() != null && !loggedInUser.getPreferenceTags().isEmpty()) {
+            Set<String> userPreferences = loggedInUser.getPreferenceTags();
+            postsToDisplay = postsToDisplay.stream()
+                    .sorted((p1, p2) -> {
+                        int matchCount1 = countMatchingTags(p1.getTags(), userPreferences);
+                        int matchCount2 = countMatchingTags(p2.getTags(), userPreferences);
+                        return Integer.compare(matchCount2, matchCount1);
+                    })
+                    .toList();
+            model.addAttribute("isRecommended", true);
+        } else {
+            model.addAttribute("isRecommended", false);
+        }
+        
+        model.addAttribute("posts", postsToDisplay);
         return "layouts/main";
+    }
+    
+    private int countMatchingTags(Set<String> postTags, Set<String> userPreferences) {
+        if (postTags == null || postTags.isEmpty() || userPreferences == null || userPreferences.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (String tag : postTags) {
+            if (userPreferences.contains(tag)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     @GetMapping("/create-post")
@@ -59,12 +95,20 @@ public class PostController {
     }
 
     @PostMapping("/create-post")
-    public String createPost(Post post, HttpSession session) {
+    public String createPost(Post post, 
+                            @RequestParam(required = false) String[] tags,
+                            HttpSession session) {
         User loggedInUser = (User) session.getAttribute("user");
         if (loggedInUser == null) {
             return "redirect:/login";
         }
         post.setUser(loggedInUser.getUsername());
+        
+        if (tags != null && tags.length > 0) {
+            Set<String> tagSet = new HashSet<>(Arrays.asList(tags));
+            post.setTags(tagSet);
+        }
+        
         postRepository.save(post);
         return "redirect:/";
     }
@@ -92,7 +136,9 @@ public class PostController {
     }
 
     @PostMapping("/edit-post/{id}")
-    public String editPost(@PathVariable Long id, Post post) {
+    public String editPost(@PathVariable Long id, 
+                          Post post, 
+                          @RequestParam(required = false) String[] tags) {
         Post existing = postRepository.findById(id).orElse(null);
         if (existing == null) {
             return "redirect:/";
@@ -100,6 +146,14 @@ public class PostController {
         existing.setTitle(post.getTitle());
         existing.setContent(post.getContent());
         existing.setUser(post.getUser());
+        
+        if (tags != null && tags.length > 0) {
+            Set<String> tagSet = new HashSet<>(Arrays.asList(tags));
+            existing.setTags(tagSet);
+        } else {
+            existing.setTags(new HashSet<>());
+        }
+        
         postRepository.save(existing);
         return "redirect:/view-post/" + id;
     }

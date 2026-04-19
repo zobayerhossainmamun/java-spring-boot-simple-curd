@@ -1,11 +1,15 @@
 package com.mamun.curd.models;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "posts")
@@ -21,6 +25,10 @@ public class Post {
     private String content;
 
     private String user;
+    
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Column(name = "post_tags")
+    private Set<String> tags = new HashSet<>();
 
     public Post() {}
 
@@ -28,6 +36,13 @@ public class Post {
         this.title = title;
         this.content = content;
         this.user = user;
+    }
+
+    public Post(String title, String content, String user, Set<String> tags) {
+        this.title = title;
+        this.content = content;
+        this.user = user;
+        this.tags = tags;
     }
 
     public Long getId() { return id; }
@@ -41,4 +56,7 @@ public class Post {
 
     public String getUser() { return user; }
     public void setUser(String user) { this.user = user; }
+
+    public Set<String> getTags() { return tags; }
+    public void setTags(Set<String> tags) { this.tags = tags; }
 }
