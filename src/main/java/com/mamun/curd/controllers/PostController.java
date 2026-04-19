@@ -51,17 +51,23 @@ public class PostController {
         }
         
         User loggedInUser = (User) session.getAttribute("user");
-        if (loggedInUser != null && loggedInUser.getPreferenceTags() != null && !loggedInUser.getPreferenceTags().isEmpty()) {
-            Set<String> userPreferences = loggedInUser.getPreferenceTags();
-            postsToDisplay = postsToDisplay.stream()
-                    .sorted((p1, p2) -> {
-                        int matchCount1 = countMatchingTags(p1.getTags(), userPreferences);
-                        int matchCount2 = countMatchingTags(p2.getTags(), userPreferences);
-                        return Integer.compare(matchCount2, matchCount1);
-                    })
-                    .toList();
-            model.addAttribute("isRecommended", true);
+        if (loggedInUser != null) {
+            model.addAttribute("loggedInUsername", loggedInUser.getUsername());
+            if (loggedInUser.getPreferenceTags() != null && !loggedInUser.getPreferenceTags().isEmpty()) {
+                Set<String> userPreferences = loggedInUser.getPreferenceTags();
+                postsToDisplay = postsToDisplay.stream()
+                        .sorted((p1, p2) -> {
+                            int matchCount1 = countMatchingTags(p1.getTags(), userPreferences);
+                            int matchCount2 = countMatchingTags(p2.getTags(), userPreferences);
+                            return Integer.compare(matchCount2, matchCount1);
+                        })
+                        .toList();
+                model.addAttribute("isRecommended", true);
+            } else {
+                model.addAttribute("isRecommended", false);
+            }
         } else {
+            model.addAttribute("loggedInUsername", null);
             model.addAttribute("isRecommended", false);
         }
         
@@ -125,11 +131,17 @@ public class PostController {
     }
 
     @GetMapping("/edit-post/{id}")
-    public String editPostForm(@PathVariable Long id, Model model) {
+    public String editPostForm(@PathVariable Long id, Model model, HttpSession session) {
         Post post = postRepository.findById(id).orElse(null);
         if (post == null) {
             return "redirect:/";
         }
+        
+        User loggedInUser = (User) session.getAttribute("user");
+        if (loggedInUser == null || !loggedInUser.getUsername().equals(post.getUser())) {
+            return "redirect:/";
+        }
+        
         model.addAttribute("page", "edit-post");
         model.addAttribute("post", post);
         return "layouts/main";
@@ -138,11 +150,18 @@ public class PostController {
     @PostMapping("/edit-post/{id}")
     public String editPost(@PathVariable Long id, 
                           Post post, 
-                          @RequestParam(required = false) String[] tags) {
+                          @RequestParam(required = false) String[] tags,
+                          HttpSession session) {
         Post existing = postRepository.findById(id).orElse(null);
         if (existing == null) {
             return "redirect:/";
         }
+        
+        User loggedInUser = (User) session.getAttribute("user");
+        if (loggedInUser == null || !loggedInUser.getUsername().equals(existing.getUser())) {
+            return "redirect:/";
+        }
+        
         existing.setTitle(post.getTitle());
         existing.setContent(post.getContent());
         existing.setUser(post.getUser());
@@ -159,7 +178,17 @@ public class PostController {
     }
 
     @PostMapping("/delete-post/{id}")
-    public String deletePost(@PathVariable Long id) {
+    public String deletePost(@PathVariable Long id, HttpSession session) {
+        Post post = postRepository.findById(id).orElse(null);
+        if (post == null) {
+            return "redirect:/";
+        }
+        
+        User loggedInUser = (User) session.getAttribute("user");
+        if (loggedInUser == null || !loggedInUser.getUsername().equals(post.getUser())) {
+            return "redirect:/";
+        }
+        
         postRepository.deleteById(id);
         return "redirect:/";
     }

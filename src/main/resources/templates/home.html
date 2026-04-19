@@ -66,17 +66,19 @@
                                class="rounded bg-blue-600 px-3 py-1 text-xs text-white hover:bg-blue-500">
                                 View
                             </a>
-                            <a th:href="@{'/edit-post/' + ${post.id}}"
-                               class="rounded bg-slate-800 px-3 py-1 text-xs text-white hover:bg-slate-700">
-                                Edit
-                            </a>
-                            <form th:action="@{'/delete-post/' + ${post.id}}" method="post" class="inline"
-                                  onsubmit="return confirm('Are you sure?');">
-                                <button type="submit"
-                                        class="rounded bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-500">
-                                    Delete
-                                </button>
-                            </form>
+                            <th:block th:if="${loggedInUsername != null and loggedInUsername == post.user}">
+                                <a th:href="@{'/edit-post/' + ${post.id}}"
+                                   class="rounded bg-slate-800 px-3 py-1 text-xs text-white hover:bg-slate-700">
+                                    Edit
+                                </a>
+                                <form th:action="@{'/delete-post/' + ${post.id}}" method="post" class="inline"
+                                      onsubmit="return confirm('Are you sure?');">
+                                    <button type="submit"
+                                            class="rounded bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-500">
+                                        Delete
+                                    </button>
+                                </form>
+                            </th:block>
                         </div>
                     </td>
                 </tr>
