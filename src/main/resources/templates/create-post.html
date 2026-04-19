@@ -8,6 +8,10 @@
                 <p class="text-slate-500 font-light">
                     Please fill in the form to create a new post.
                 </p>
+                <div class="mt-4 p-3 bg-gray-100 rounded-md">
+                    <span class="text-sm text-slate-600">Posting as: </span>
+                    <span class="text-sm font-medium text-slate-800" th:text="${loggedInUser.username}">Username</span>
+                </div>
                 <form action="/create-post" method="post" class="mt-8 mb-2 w-80 max-w-screen-lg sm:w-96">
                     <div class="mb-1 flex flex-col gap-6">
                         <div class="w-full max-w-sm min-w-[200px]">
@@ -25,6 +29,18 @@
                             <textarea name="content"
                                 class="w-full bg-transparent placeholder:text-slate-400 text-slate-700 text-sm border border-slate-200 rounded-md px-3 py-2 transition duration-300 ease focus:outline-none focus:border-slate-400 hover:border-slate-300 shadow-sm focus:shadow"
                                 placeholder="Post Content" rows="4"></textarea>
+                        </div>
+                        <div class="w-full max-w-sm min-w-[200px]">
+                            <label class="block mb-2 text-sm text-slate-600">
+                                帖子标签 (可多选)
+                            </label>
+                            <div class="flex flex-wrap gap-2">
+                                <label th:each="tag : ${allTags}" class="flex items-center gap-1 cursor-pointer">
+                                    <input type="checkbox" name="tags" th:value="${tag}"
+                                        class="rounded border-slate-300 text-slate-800 focus:ring-slate-500" />
+                                    <span class="text-sm text-slate-700" th:text="${tag}"></span>
+                                </label>
+                            </div>
                         </div>
                     </div>
                     <button
