@@ -20,11 +20,32 @@
                         </div>
                         <div class="w-full max-w-sm min-w-[200px]">
                             <label class="block mb-2 text-sm text-slate-600">
+                                User
+                            </label>
+                            <input type="text" name="user" th:value="${post.user}"
+                                class="w-full bg-transparent placeholder:text-slate-400 text-slate-700 text-sm border border-slate-200 rounded-md px-3 py-2 transition duration-300 ease focus:outline-none focus:border-slate-400 hover:border-slate-300 shadow-sm focus:shadow"
+                                placeholder="User Name" />
+                        </div>
+                        <div class="w-full max-w-sm min-w-[200px]">
+                            <label class="block mb-2 text-sm text-slate-600">
                                 Content
                             </label>
                             <textarea name="content"
                                 class="w-full bg-transparent placeholder:text-slate-400 text-slate-700 text-sm border border-slate-200 rounded-md px-3 py-2 transition duration-300 ease focus:outline-none focus:border-slate-400 hover:border-slate-300 shadow-sm focus:shadow"
                                 placeholder="Post Content" rows="4" th:text="${post.content}"></textarea>
+                        </div>
+                        <div class="w-full max-w-sm min-w-[200px]">
+                            <label class="block mb-2 text-sm text-slate-600">
+                                帖子标签 (可多选)
+                            </label>
+                            <div class="flex flex-wrap gap-2">
+                                <label th:each="tag : ${allTags}" class="flex items-center gap-1 cursor-pointer">
+                                    <input type="checkbox" name="tags" th:value="${tag}"
+                                        th:checked="${post.tagsList != null && post.tagsList.contains(tag)}"
+                                        class="rounded border-slate-300 text-slate-800 focus:ring-slate-500" />
+                                    <span class="text-sm text-slate-700" th:text="${tag}"></span>
+                                </label>
+                            </div>
                         </div>
                     </div>
                     <div class="flex gap-3 mt-4">
