@@ -1,0 +1,122 @@
+<div class="max-w-screen-xl mx-auto p-4">
+    <div class="flex flex-col md:flex-row gap-6">
+        <div class="w-full md:w-64 flex-shrink-0">
+            <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+                <div class="text-center mb-6">
+                    <div class="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-4xl font-bold text-white" th:text="${#strings.substring(profileUser.username, 0, 1)}">U</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800" th:text="${profileUser.username}">Username</h2>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                        <div>
+                            <p class="text-xs text-gray-500">Email</p>
+                            <p class="text-sm text-gray-700" th:text="${profileUser.email != null ? profileUser.email : 'Not provided'}">email@example.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <div>
+                            <p class="text-xs text-gray-500">Joined</p>
+                            <p class="text-sm text-gray-700" th:text="${#temporals.format(profileUser.createdAt, 'MMM dd, yyyy')}">Jan 01, 2024</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <div>
+                            <p class="text-xs text-gray-500">Posts</p>
+                            <p class="text-sm text-gray-700" th:text="${#lists.size(posts)}">0 posts</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-gray-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                        </svg>
+                        <div>
+                            <p class="text-xs text-gray-500">喜好标签</p>
+                            <div class="flex flex-wrap gap-1 mt-1" th:if="${profileUser.preferencesList != null && !#lists.isEmpty(profileUser.preferencesList)}">
+                                <span th:each="tag : ${profileUser.preferencesList}" 
+                                      class="inline-block px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700"
+                                      th:text="${tag}">Tag</span>
+                            </div>
+                            <p class="text-sm text-gray-500" th:if="${profileUser.preferencesList == null || #lists.isEmpty(profileUser.preferencesList)}">暂无设置</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${loggedInUser != null && loggedInUser.username == profileUser.username}" class="mt-6 pt-4 border-t border-gray-200">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">编辑喜好标签</h3>
+                    <form action="/update-preferences" method="post" class="space-y-3">
+                        <div class="flex flex-wrap gap-2">
+                            <label th:each="tag : ${allTags}" class="flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" name="preferences" th:value="${tag}"
+                                    th:checked="${profileUser.preferencesList != null && profileUser.preferencesList.contains(tag)}"
+                                    class="rounded border-slate-300 text-slate-800 focus:ring-slate-500" />
+                                <span class="text-sm text-slate-700" th:text="${tag}"></span>
+                            </label>
+                        </div>
+                        <button type="submit" 
+                            class="w-full px-4 py-2 text-sm text-white bg-slate-800 rounded-md hover:bg-slate-700 transition">
+                            保存修改
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="mt-6 pt-4 border-t border-gray-200">
+                    <a href="/" class="flex items-center justify-center gap-2 w-full px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex-1">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">
+                <span th:text="${profileUser.username}">User</span>'s Posts
+            </h1>
+            
+            <div th:if="${#lists.isEmpty(posts)}" class="text-center text-slate-500 py-16 bg-white border border-gray-200 rounded-lg">
+                <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <p class="text-lg mb-2">No posts yet.</p>
+                <p class="text-sm">This user hasn't published any posts.</p>
+            </div>
+            
+            <div th:unless="${#lists.isEmpty(posts)}" class="space-y-4">
+                <div th:each="post, iter : ${posts}" class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2" th:text="${post.title}">Post Title</h3>
+                            <p class="text-gray-600 text-sm" th:text="${#strings.abbreviate(post.content, 200)}">Content preview...</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                        <span class="text-xs text-gray-400">#<span th:text="${iter.index + 1}">1</span></span>
+                        <div class="flex items-center gap-2">
+                            <a th:href="@{'/view-post/' + ${post.id}}"
+                               class="px-3 py-1.5 text-xs text-white bg-blue-600 rounded hover:bg-blue-500 transition">
+                                View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
