@@ -120,13 +120,21 @@ public class PostController {
     }
 
     @GetMapping("/view-post/{id}")
-    public String viewPost(@PathVariable Long id, Model model) {
+    public String viewPost(@PathVariable Long id, Model model, HttpSession session) {
         Post post = postRepository.findById(id).orElse(null);
         if (post == null) {
             return "redirect:/";
         }
         model.addAttribute("page", "view-post");
         model.addAttribute("post", post);
+        
+        User loggedInUser = (User) session.getAttribute("user");
+        if (loggedInUser != null) {
+            model.addAttribute("loggedInUsername", loggedInUser.getUsername());
+        } else {
+            model.addAttribute("loggedInUsername", null);
+        }
+        
         return "layouts/main";
     }
 

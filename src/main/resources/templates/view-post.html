@@ -5,17 +5,19 @@
             <p class="text-slate-500 text-sm mb-4" th:text="'By: ' + ${post.user}">By: User</p>
             <p class="text-slate-600 whitespace-pre-line mb-6" th:text="${post.content}">Post content goes here.</p>
             <div class="flex gap-3">
-                <a th:href="@{'/edit-post/' + ${post.id}}"
-                   class="rounded-md bg-slate-800 py-2 px-4 text-sm text-white hover:bg-slate-700">
-                    Edit
-                </a>
-                <form th:action="@{'/delete-post/' + ${post.id}}" method="post"
-                      onsubmit="return confirm('Are you sure you want to delete this post?');">
-                    <button type="submit"
-                            class="rounded-md bg-red-600 py-2 px-4 text-sm text-white hover:bg-red-500">
-                        Delete
-                    </button>
-                </form>
+                <th:block th:if="${loggedInUsername != null and loggedInUsername == post.user}">
+                    <a th:href="@{'/edit-post/' + ${post.id}}"
+                       class="rounded-md bg-slate-800 py-2 px-4 text-sm text-white hover:bg-slate-700">
+                        Edit
+                    </a>
+                    <form th:action="@{'/delete-post/' + ${post.id}}" method="post"
+                          onsubmit="return confirm('Are you sure you want to delete this post?');">
+                        <button type="submit"
+                                class="rounded-md bg-red-600 py-2 px-4 text-sm text-white hover:bg-red-500">
+                            Delete
+                        </button>
+                    </form>
+                </th:block>
                 <a href="/"
                    class="rounded-md border border-slate-300 py-2 px-4 text-sm text-slate-700 hover:bg-slate-100">
                     Back to Home
