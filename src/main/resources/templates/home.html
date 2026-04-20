@@ -1,49 +1,278 @@
 <div class="max-w-screen-xl mx-auto p-4">
-    <h1 class="text-3xl font-bold text-center mt-10 mb-8">All Posts</h1>
+    <div class="text-center mt-10 mb-8">
+        <h1 th:if="${hasPreferences}" class="text-3xl font-bold text-green-700">为您推荐的博客</h1>
+        <p th:if="${hasPreferences}" class="text-sm text-gray-500 mt-2">
+            根据您的喜好标签
+            <span th:each="tag, stat : ${loggedInUser.preferencesList}">
+                <span class="inline-block px-2 py-0.5 mx-1 text-xs rounded-full bg-green-100 text-green-700" th:text="${tag}"></span>
+                <span th:if="${!stat.last}">、</span>
+            </span>
+            为您精选
+        </p>
+        
+        <h1 th:if="${!hasPreferences && loggedInUser != null}" class="text-3xl font-bold text-slate-800">All Posts</h1>
+        <p th:if="${!hasPreferences && loggedInUser != null}" class="text-sm text-gray-500 mt-2">
+            您还没有设置喜好标签，请前往
+            <a th:href="@{'/user/' + ${loggedInUser.username}}" class="text-blue-600 hover:text-blue-800 underline">个人资料</a>
+            设置您的喜好标签以获取个性化推荐
+        </p>
+        
+        <h1 th:if="${loggedInUser == null}" class="text-3xl font-bold text-slate-800">All Posts</h1>
+        <p th:if="${loggedInUser == null}" class="text-sm text-gray-500 mt-2">
+            请
+            <a href="/login" class="text-blue-600 hover:text-blue-800 underline">登录</a>
+            或
+            <a href="/register" class="text-blue-600 hover:text-blue-800 underline">注册</a>
+            以获取个性化推荐
+        </p>
+    </div>
 
-    <div th:if="${#lists.isEmpty(posts)}" class="text-center text-slate-500 mt-10">
+    <div th:if="${recommendedUsers != null && !#lists.isEmpty(recommendedUsers)}" class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+        <h3 class="text-sm font-semibold text-blue-800 mb-3">推荐关注的用户（爱好相同）</h3>
+        <div class="flex flex-wrap gap-2">
+            <th:block th:each="user : ${recommendedUsers}">
+                <a th:href="@{'/user/' + ${user.username}}" 
+                   class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-blue-300 rounded-lg hover:bg-blue-100 transition">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                        <span class="text-sm font-bold text-white" th:text="${#strings.substring(user.username, 0, 1)}">U</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800" th:text="${user.username}">Username</p>
+                        <div class="flex gap-1 mt-1">
+                            <span th:each="tag : ${user.preferencesList}" 
+                                  class="inline-block px-1.5 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700"
+                                  th:text="${tag}">Tag</span>
+                        </div>
+                    </div>
+                </a>
+            </th:block>
+        </div>
+    </div>
+
+    <div class="mb-6 flex items-center gap-4">
+        <label class="text-sm text-slate-600 font-medium">Filter by User:</label>
+        <form action="/" method="get" class="flex items-center gap-2">
+            <select name="user" 
+                    class="bg-transparent placeholder:text-slate-400 text-slate-700 text-sm border border-slate-200 rounded-md px-3 py-2 transition duration-300 ease focus:outline-none focus:border-slate-400 hover:border-slate-300 shadow-sm focus:shadow">
+                <option value="">All Users</option>
+                <option th:each="user : ${postUsers}" 
+                        th:value="${user}" 
+                        th:text="${user}"
+                        th:selected="${user == selectedUser}">Username</option>
+            </select>
+            <button type="submit" 
+                    class="rounded bg-slate-800 px-4 py-2 text-sm text-white hover:bg-slate-700">
+                Filter
+            </button>
+            <a th:href="@{/}" 
+               class="rounded bg-gray-200 px-4 py-2 text-sm text-slate-700 hover:bg-gray-300">
+                Clear
+            </a>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(posts) && hasPreferences}" class="text-center text-slate-500 mt-10 py-16 bg-gray-50 rounded-lg">
+        <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <p class="text-lg font-medium text-gray-700 mb-2">暂无符合您喜好的博客</p>
+        <p class="text-sm text-gray-500 mb-4">您可以尝试：</p>
+        <div class="flex justify-center gap-4">
+            <a href="/create-post" class="px-4 py-2 text-sm text-white bg-green-600 rounded-md hover:bg-green-500 transition">
+                创建相关博客
+            </a>
+            <a th:href="@{'/user/' + ${loggedInUser.username}}" class="px-4 py-2 text-sm text-slate-700 bg-gray-200 rounded-md hover:bg-gray-300 transition">
+                修改喜好标签
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(posts) && !hasPreferences}" class="text-center text-slate-500 mt-10">
         <p>No posts yet.</p>
         <a href="/create-post" class="text-slate-800 underline">Create your first post</a>
     </div>
 
-    <div th:unless="${#lists.isEmpty(posts)}" class="overflow-x-auto">
-        <table class="w-full text-sm text-left text-slate-700">
-            <thead class="text-xs text-slate-700 uppercase bg-gray-100 border-b border-gray-300">
-                <tr>
-                    <th class="px-6 py-3">#</th>
-                    <th class="px-6 py-3">Title</th>
-                    <th class="px-6 py-3">Content</th>
-                    <th class="px-6 py-3 text-center">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="post, iter : ${posts}" class="border-b border-gray-200 hover:bg-gray-50">
-                    <td class="px-6 py-4" th:text="${iter.index + 1}">1</td>
-                    <td class="px-6 py-4 font-medium" th:text="${post.title}">Title</td>
-                    <td class="px-6 py-4">
-                        <span th:text="${#strings.abbreviate(post.content, 80)}">Content preview...</span>
-                    </td>
-                    <td class="px-6 py-4 text-center">
-                        <div class="flex items-center justify-center gap-2">
-                            <a th:href="@{'/view-post/' + ${post.id}}"
-                               class="rounded bg-blue-600 px-3 py-1 text-xs text-white hover:bg-blue-500">
-                                View
-                            </a>
-                            <a th:href="@{'/edit-post/' + ${post.id}}"
-                               class="rounded bg-slate-800 px-3 py-1 text-xs text-white hover:bg-slate-700">
-                                Edit
-                            </a>
-                            <form th:action="@{'/delete-post/' + ${post.id}}" method="post" class="inline"
-                                  onsubmit="return confirm('Are you sure?');">
-                                <button type="submit"
-                                        class="rounded bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-500">
-                                    Delete
-                                </button>
-                            </form>
+    <div th:unless="${#lists.isEmpty(posts)}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <th:block th:each="post, iter : ${posts}">
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col"
+                 th:classappend="${matchingPostIds != null && matchingPostIds.contains(post.id)} ? 'border-green-300 bg-green-50' : ''">
+                
+                <th:block th:if="${post.videoPath != null}">
+                    <div class="relative group home-post-video cursor-pointer"
+                         th:data-video-src="${post.videoPath}">
+                        <video th:src="${post.videoPath}" 
+                               class="w-full h-48 object-cover"
+                               autoplay muted loop playsinline></video>
+                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                            <svg class="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
                         </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+                    </div>
+                </th:block>
+                <th:block th:if="${post.videoPath == null and post.imagePath != null}">
+                    <div class="relative group home-post-image cursor-pointer"
+                         th:data-image-src="${post.imagePath}">
+                        <img th:src="${post.imagePath}" alt="Post image"
+                             class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105" />
+                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                            <svg class="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </th:block>
+                
+                <div class="p-5 flex-1 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span th:if="${followingUsernames != null && followingUsernames.contains(post.user)}" 
+                                  class="inline-block px-2 py-0.5 text-xs rounded-full bg-purple-100 text-purple-700">
+                                已关注
+                            </span>
+                            <h3 class="text-lg font-semibold text-slate-800 truncate"
+                                th:classappend="${matchingPostIds != null && matchingPostIds.contains(post.id)} ? 'text-green-700' : ''"
+                                th:text="${post.title}">Post Title</h3>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/>
+                            </svg>
+                            <span class="text-sm text-gray-600" 
+                                  th:text="${postLikeCounts != null ? postLikeCounts.get(post.id) : 0}">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-2 mb-3">
+                        <a th:href="@{'/user/' + ${post.user}}" 
+                           class="text-sm text-blue-600 hover:text-blue-800 hover:underline"
+                           th:text="${post.user}">User</a>
+                    </div>
+                    
+                    <div th:if="${!#lists.isEmpty(post.tagsList)}" class="flex flex-wrap gap-1 mb-3">
+                        <span th:each="tag : ${post.tagsList}" 
+                              class="inline-block px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-700"
+                              th:classappend="${loggedInUser != null && loggedInUser.preferencesList != null && loggedInUser.preferencesList.contains(tag)} ? 'bg-green-100 text-green-700' : ''"
+                              th:text="${tag}">Tag</span>
+                    </div>
+                    
+                    <p class="text-slate-600 text-sm mb-4 line-clamp-3 flex-1" 
+                       th:text="${#strings.abbreviate(post.content, 120)}">Content preview...</p>
+                    
+                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                        <div class="flex items-center gap-2">
+                            <a th:href="@{'/view-post/' + ${post.id}}"
+                               class="text-sm text-blue-600 hover:text-blue-800 font-medium">
+                                查看详情 →
+                            </a>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <th:block th:if="${loggedInUser != null && loggedInUser.username == post.user}">
+                                <a th:href="@{'/edit-post/' + ${post.id}}"
+                                   class="text-xs text-slate-600 hover:text-slate-800">
+                                    编辑
+                                </a>
+                                <form th:action="@{'/delete-post/' + ${post.id}}" method="post" class="inline"
+                                      onsubmit="return confirm('确定要删除这篇帖子吗？');">
+                                    <button type="submit"
+                                            class="text-xs text-red-500 hover:text-red-700">
+                                        删除
+                                    </button>
+                                </form>
+                            </th:block>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
     </div>
 </div>
+
+<div id="homeLightbox" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden items-center justify-center">
+    <button id="homeLightboxClose" class="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+    </button>
+    <img id="homeLightboxImage" class="max-w-full max-h-full object-contain p-8 hidden" alt="Enlarged image" />
+    <video id="homeLightboxVideo" class="max-w-full max-h-full object-contain p-8 hidden" controls autoplay muted></video>
+</div>
+
+<script>
+(function() {
+    const homeLightbox = document.getElementById('homeLightbox');
+    const homeLightboxImage = document.getElementById('homeLightboxImage');
+    const homeLightboxVideo = document.getElementById('homeLightboxVideo');
+    const homeLightboxClose = document.getElementById('homeLightboxClose');
+    
+    if (!homeLightbox || !homeLightboxImage || !homeLightboxVideo) {
+        return;
+    }
+    
+    function openHomeLightbox(type, src) {
+        if (!src) return;
+        
+        if (type === 'image') {
+            homeLightboxImage.src = src;
+            homeLightboxImage.classList.remove('hidden');
+            homeLightboxVideo.classList.add('hidden');
+        } else if (type === 'video') {
+            homeLightboxVideo.src = src;
+            homeLightboxVideo.classList.remove('hidden');
+            homeLightboxImage.classList.add('hidden');
+        }
+        
+        homeLightbox.classList.remove('hidden');
+        homeLightbox.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeHomeLightbox() {
+        homeLightbox.classList.add('hidden');
+        homeLightbox.classList.remove('flex');
+        document.body.style.overflow = '';
+        homeLightboxVideo.pause();
+        homeLightboxVideo.src = '';
+    }
+    
+    const imageContainers = document.querySelectorAll('.home-post-image');
+    imageContainers.forEach(function(container) {
+        container.addEventListener('click', function() {
+            const imageSrc = this.getAttribute('data-image-src');
+            if (imageSrc) {
+                openHomeLightbox('image', imageSrc);
+            }
+        });
+    });
+    
+    const videoContainers = document.querySelectorAll('.home-post-video');
+    videoContainers.forEach(function(container) {
+        container.addEventListener('click', function() {
+            const videoSrc = this.getAttribute('data-video-src');
+            if (videoSrc) {
+                openHomeLightbox('video', videoSrc);
+            }
+        });
+    });
+    
+    if (homeLightboxClose) {
+        homeLightboxClose.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeHomeLightbox();
+        });
+    }
+    
+    homeLightbox.addEventListener('click', function(e) {
+        if (e.target === homeLightbox) {
+            closeHomeLightbox();
+        }
+    });
+    
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !homeLightbox.classList.contains('hidden')) {
+            closeHomeLightbox();
+        }
+    });
+})();
+</script>
