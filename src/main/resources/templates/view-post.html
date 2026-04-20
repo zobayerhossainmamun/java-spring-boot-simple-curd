@@ -2,7 +2,49 @@
     <div class="w-full flex items-center justify-center">
         <div class="border border-gray-300 p-8 w-full max-w-2xl">
             <h1 class="text-2xl font-bold text-slate-800 mb-4" th:text="${post.title}">Post Title</h1>
+            <p class="text-slate-500 text-sm mb-2" th:text="'By: ' + ${post.user}">By: User</p>
+            
+            <div class="flex items-center gap-2 mb-4">
+                <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span class="text-sm text-gray-600" th:text="${likeCount + ' 赞'}">0 赞</span>
+                
+                <th:block th:if="${canLike}">
+                    <form th:if="${hasLiked}" th:action="@{'/unlike-post/' + ${post.id}}" method="post" class="inline ml-2">
+                        <button type="submit" 
+                                class="px-3 py-1 text-xs text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition">
+                            取消点赞
+                        </button>
+                    </form>
+                    <form th:unless="${hasLiked}" th:action="@{'/like-post/' + ${post.id}}" method="post" class="inline ml-2">
+                        <button type="submit" 
+                                class="px-3 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-400 transition">
+                            点赞
+                        </button>
+                    </form>
+                </th:block>
+                <th:block th:if="${loggedInUser != null && !canLike}">
+                    <span class="text-xs text-gray-400 ml-2">（关注作者后可点赞）</span>
+                </th:block>
+            </div>
+            
             <p class="text-slate-600 whitespace-pre-line mb-6" th:text="${post.content}">Post content goes here.</p>
+            
+            <div th:if="${post.imagePath != null}" class="mb-6">
+                <h3 class="text-sm font-medium text-slate-500 mb-3">封面图片</h3>
+                <div class="relative group cursor-pointer" id="postImageContainer">
+                    <img th:src="${post.imagePath}" alt="Post image" id="postImage"
+                         class="max-w-full h-auto rounded-lg shadow-md transition-transform duration-300 group-hover:scale-[1.02]"
+                         style="max-height: 400px; object-fit: contain; margin: 0 auto; display: block;" />
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 rounded-lg transition-all duration-300 flex items-center justify-center">
+                        <span class="text-white text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black bg-opacity-50 px-3 py-1 rounded-full">
+                            点击放大查看
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
             <div class="flex gap-3">
                 <a th:href="@{'/edit-post/' + ${post.id}}"
                    class="rounded-md bg-slate-800 py-2 px-4 text-sm text-white hover:bg-slate-700">
@@ -23,3 +65,84 @@
         </div>
     </div>
 </div>
+
+<div id="lightbox" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden items-center justify-center">
+    <button id="lightboxClose" class="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+    </button>
+    <button id="lightboxPrev" class="absolute left-4 top-1/2 transform -translate-y-1/2 text-white hover:text-gray-300 transition-colors">
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+    </button>
+    <button id="lightboxNext" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-white hover:text-gray-300 transition-colors">
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+    </button>
+    <img id="lightboxImage" class="max-w-full max-h-full object-contain p-8" alt="Enlarged image" />
+    <div id="lightboxCounter" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-sm bg-black bg-opacity-50 px-3 py-1 rounded-full">
+        1 / 1
+    </div>
+</div>
+
+<script>
+(function() {
+    const postImageContainer = document.getElementById('postImageContainer');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const postImage = document.getElementById('postImage');
+    
+    if (!postImageContainer || !lightbox) {
+        console.log('Image container or lightbox not found');
+        return;
+    }
+    
+    if (!postImage || !postImage.src) {
+        console.log('No image found');
+        return;
+    }
+    
+    console.log('Image found, setting up lightbox...');
+    console.log('Image src:', postImage.src);
+    
+    function openLightbox() {
+        console.log('Opening lightbox with src:', postImage.src);
+        lightboxImage.src = postImage.src;
+        lightbox.classList.remove('hidden');
+        lightbox.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeLightbox() {
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+    
+    postImageContainer.style.cursor = 'pointer';
+    postImageContainer.addEventListener('click', openLightbox);
+    
+    if (lightboxClose) {
+        lightboxClose.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeLightbox();
+        });
+    }
+    
+    lightbox.addEventListener('click', function(e) {
+        if (e.target === lightbox || e.target === lightboxImage.parentElement) {
+            closeLightbox();
+        }
+    });
+    
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+            closeLightbox();
+        }
+    });
+})();
+</script>
